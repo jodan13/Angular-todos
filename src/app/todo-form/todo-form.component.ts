@@ -1,17 +1,18 @@
-import { Component, OnInit } from "@angular/core";
+import { FormsModule } from '@angular/forms';
+import { inject, Component } from "@angular/core";
 import { Todo, TodosService } from "../shared/todos.service";
 
 @Component({
+  imports: [FormsModule],
   selector: "app-todo-form",
   templateUrl: "./todo-form.component.html",
   styleUrls: ["./todo-form.component.scss"]
 })
-export class TodoFormComponent implements OnInit {
+export class TodoFormComponent {
   title: string = "";
 
-  constructor(private todosService: TodosService) {}
+  private readonly todosService = inject(TodosService);
 
-  ngOnInit() {}
   addTodo() {
     const todo: Todo = {
       title: this.title,

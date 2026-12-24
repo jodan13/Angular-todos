@@ -1,12 +1,16 @@
+import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
+import { HttpClient } from '@angular/common/http';
 import { TodosService } from './todos.service';
 import { TodosFilterPipe } from './todos-filter.pipe';
 import { of } from 'rxjs';
 
 describe('Todo list', () => {
   it('fetches, toggles, adds and removes without a live backend', () => {
-    const http = jasmine.createSpyObj('HttpClient', ['get']);
-    http.get.and.returnValue(of([{ id: 1, title: 'Alpha', completed: false }]));
-    const service = new TodosService(http);
+    const http = { get: vi.fn() };
+    http.get.mockReturnValue(of([{ id: 1, title: 'Alpha', completed: false }]));
+    TestBed.configureTestingModule({providers: [{provide: HttpClient, useValue: http}]});
+    const service = TestBed.inject(TodosService);
     service.fetchTodos().subscribe();
     expect(service.todos.length).toBe(1);
     service.onToggle(1);
