@@ -1,4 +1,4 @@
-import { Injectable } from "@angular/core";
+import { inject, Injectable, signal } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { tap } from "rxjs/operators";
@@ -7,28 +7,28 @@ export interface Todo {
   id: number;
   title: string;
   completed: boolean;
-  date?: any;
+  date?: Date | string | number;
 }
 
 @Injectable({ providedIn: "root" })
 export class TodosService {
-  public todos: Todo[] = [];
-  constructor(private http: HttpClient) {}
+  private readonly items = signal<Todo[]>([]);
+  get todos(): Todo[] { return this.items(); }
+  private readonly http = inject(HttpClient);
 
   fetchTodos(): Observable<Todo[]> {
     return this.http
       .get<Todo[]>("https://jsonplaceholder.typicode.com/todos?_limit=3")
-      .pipe(tap(todos => (this.todos = todos)));
+      .pipe(tap(todos => this.items.set(todos)));
   }
 
   onToggle(id: number) {
-    const idx = this.todos.findIndex(t => t.id === id);
-    this.todos[idx].completed = !this.todos[idx].completed;
+    this.items.update(items => items.map(t => t.id === id ? {...t, completed: !t.completed} : t));
   }
   removeTodo(id: number) {
-    this.todos = this.todos.filter(t => t.id !== id);
+    this.items.update(items => items.filter(t => t.id !== id));
   }
   addTodo(todo: Todo) {
-    this.todos.push(todo);
+    this.items.update(items => [...items, todo]);
   }
 }
